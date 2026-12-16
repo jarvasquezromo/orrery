@@ -1,0 +1,28 @@
+# The demo deck: how to use Orrery, made with Orrery.
+title: How to use Orrery
+author: Your Name
+# A preset from themes/, optionally with overrides. Press T in the deck to pick.
+theme: midnight
+# Your logo, e.g. media/logo.svg. Until set, a dashed placeholder shows while editing.
+logo: null
+# Planned length of the talk in seconds; the speaker view paces you against it.
+target_time: 660
+# Slide files in slides/, in order.
+slides:
+  - title.md
+  - start.md
+  - three-commands.md
+  - slide-is-a-file.md
+  - layouts.md
+  - data-section.md
+  - chart-from-data.md
+  - bar-chart.md
+  - math.md
+  - pendulum.md
+  - pd-control.md
+  - style-section.md
+  - themes.md
+  - with-an-ai.md
+  - one-message.md
+  - questions.md
+  - keys.md

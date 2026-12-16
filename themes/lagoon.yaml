@@ -1,0 +1,20 @@
+name: Lagoon
+description: Deep blue-green with a teal accent and soft corners. Calm for long talks.
+mode: dark
+colors:
+  background: "#0b1a1f"
+  surface: "#12262d"
+  text: "#eef6f5"
+  muted: "#9fb8b9"
+  accent: "#2ec4b6"
+  accent_2: "#ffbf69"
+  line: "#21404a"
+  series: ["#2ec4b6", "#ffbf69", "#ff6b6b", "#cdd7d6", "#a78bfa", "#8ecae6"]
+fonts:
+  heading: Fraunces
+  body: Inter
+  mono: JetBrains Mono
+shape:
+  radius: 14
+  heading_weight: 600
+  heading_case: none

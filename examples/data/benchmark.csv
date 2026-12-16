@@ -1,0 +1,5 @@
+method,train,test
+Random,0.04,0.02
+Scripted,0.38,0.31
+RL,0.71,0.55
+RL + prior,0.89,0.78
