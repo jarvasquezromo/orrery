@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-mode="{{mode}}">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <link rel="stylesheet" href="vendor/reveal/reset.css" />
+    <link rel="stylesheet" href="vendor/reveal/reveal.css" />
+    <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+    {{fonts}}
+    <style id="o-theme">
+      {{themeCss}}
+    </style>
+    <link rel="stylesheet" href="engine/client/styles/base.css" />
+    <link rel="stylesheet" href="engine/client/styles/layouts.css" />
+    <link rel="stylesheet" href="engine/client/styles/components.css" />
+    <link rel="stylesheet" href="engine/client/styles/editor.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+{{slides}}
+      </div>
+    </div>
+    <script>
+      window.ORRERY = {{config}};
+    </script>
+    <script type="module" src="engine/client/main.js"></script>
+  </body>
+</html>

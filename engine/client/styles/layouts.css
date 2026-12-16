@@ -1,0 +1,173 @@
+/*
+ * One block per layout. The list of layouts lives in engine/shared/layouts.js;
+ * keep the two in sync.
+ */
+
+/* title */
+
+.o-layout--title .o-frame {
+  justify-content: flex-end;
+  max-width: 1440px;
+}
+
+.o-layout--title h1 {
+  font-size: 112px;
+}
+
+.o-layout--title .o-frame > p {
+  max-width: 1200px;
+  font-size: 40px;
+  color: var(--o-muted);
+}
+
+.o-layout--title .o-region--meta {
+  margin-top: 40px;
+}
+
+/* section */
+
+.o-layout--section .o-frame {
+  justify-content: center;
+}
+
+.o-layout--section h3 {
+  font-family: var(--o-font-heading);
+  font-size: 140px;
+  font-weight: var(--o-heading-weight);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.o-layout--section h1 {
+  font-size: 96px;
+}
+
+/* two-column */
+
+.o-layout--two-column .o-frame {
+  display: grid;
+  grid-template-columns: var(--o-split, 1fr 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 36px 96px;
+  align-content: start;
+}
+
+.o-layout--two-column .o-frame > :not(.o-region--left, .o-region--right) {
+  grid-column: 1 / -1;
+}
+
+.o-layout--two-column .o-region--left,
+.o-layout--two-column .o-region--right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+}
+
+/* figure: media beside text; data-side="right" puts the media on the right */
+
+.o-layout--figure .o-frame {
+  display: grid;
+  grid-template-columns: var(--o-split, 3fr 2fr);
+  gap: 80px;
+}
+
+.o-layout--figure[data-side="right"] .o-frame {
+  direction: rtl;
+}
+
+.o-layout--figure[data-side="right"] .o-frame > * {
+  direction: ltr;
+}
+
+.o-layout--figure .o-region--media {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.o-layout--figure .o-region--media > img,
+.o-layout--figure .o-region--media > video {
+  align-self: center;
+}
+
+.o-layout--figure .o-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+/* stats */
+
+.o-layout--stats .o-frame {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-content: center;
+  gap: 56px 64px;
+}
+
+.o-layout--stats .o-frame > :not(.o-region--stat, .o-step) {
+  grid-column: 1 / -1;
+}
+
+.o-region--stat {
+  padding-top: 28px;
+  border-top: 2px solid var(--o-line);
+  color: var(--o-muted);
+}
+
+.o-region--stat h2 {
+  margin-bottom: 12px;
+  font-size: 110px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.o-region--stat:first-of-type {
+  border-top-color: var(--o-accent);
+}
+
+.o-region--stat:first-of-type h2 {
+  color: var(--o-accent);
+}
+
+/* quote */
+
+.o-layout--quote .o-frame {
+  justify-content: center;
+  max-width: 1500px;
+}
+
+/* full: media edge to edge, caption over it */
+
+.reveal .slides > section.o-layout--full {
+  padding: 0;
+}
+
+.o-layout--full .o-region--media {
+  position: absolute;
+  inset: 0;
+}
+
+.o-layout--full .o-region--media img,
+.o-layout--full .o-region--media video {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+
+.o-layout--full .o-main {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 160px 120px 64px;
+  background: linear-gradient(to top, var(--o-bg), transparent);
+}
+
+.o-layout--full .o-main:empty {
+  display: none;
+}

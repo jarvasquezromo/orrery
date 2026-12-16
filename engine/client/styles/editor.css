@@ -1,0 +1,143 @@
+/*
+ * Editor panel (dev mode). It uses the theme's colors but its own sizes,
+ * because it is not part of the 1920 x 1080 slide.
+ */
+
+.o-editor {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 560px;
+  padding: 14px 18px;
+  border-left: 1px solid var(--o-line);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  color: var(--o-text);
+  background: var(--o-surface);
+}
+
+.o-editing .o-editor {
+  display: flex;
+}
+
+.o-editing .reveal {
+  width: calc(100% - 560px);
+}
+
+.o-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--o-muted);
+}
+
+.o-editor input,
+.o-editor select,
+.o-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--o-line);
+  border-radius: 4px;
+  font:
+    14px/1.45 ui-monospace,
+    "JetBrains Mono Variable",
+    monospace;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--o-text);
+  background: var(--o-bg);
+}
+
+.o-editor textarea {
+  resize: vertical;
+}
+
+.o-editor input:focus,
+.o-editor select:focus,
+.o-editor textarea:focus {
+  border-color: var(--o-accent);
+  outline: none;
+}
+
+.o-editor__head,
+.o-editor__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--o-muted);
+}
+
+.o-editor__settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+.o-editor__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--o-muted);
+}
+
+.o-editor__grow {
+  flex: 1;
+  min-height: 0;
+}
+
+.o-editor__grow textarea {
+  flex: 1;
+}
+
+.o-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.o-editor__actions select {
+  width: auto;
+}
+
+.o-editor button {
+  padding: 6px 10px;
+  border: 1px solid var(--o-line);
+  border-radius: 4px;
+  font: inherit;
+  color: var(--o-text);
+  background: var(--o-bg);
+  cursor: pointer;
+}
+
+.o-editor button:hover {
+  border-color: var(--o-accent);
+}
+
+.o-editor .o-editor__danger:hover {
+  color: var(--o-bg);
+  background: var(--o-accent);
+}
+
+.o-editor a {
+  color: var(--o-accent);
+  cursor: pointer;
+}
+
+.o-editor kbd {
+  font:
+    12px ui-monospace,
+    monospace;
+}

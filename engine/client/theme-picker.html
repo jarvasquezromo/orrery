@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <base href="/" />
+    <title>Theme · Orrery</title>
+    <link rel="stylesheet" href="engine/client/styles/picker.css" />
+  </head>
+  <body>
+    <aside class="o-picker">
+      <header class="o-picker__head">
+        <h1>Theme</h1>
+        <a class="o-picker__deck" target="_blank">Open deck</a>
+      </header>
+
+      <section>
+        <h2>Start from</h2>
+        <div class="o-picker__presets"></div>
+      </section>
+
+      <section>
+        <h2>Colors</h2>
+        <div class="o-picker__colors"></div>
+        <label class="o-picker__row"
+          >Mode
+          <select data-shape="mode">
+            <option value="dark">dark</option>
+            <option value="light">light</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Fonts</h2>
+        <label class="o-picker__row"
+          >Headings
+          <select data-font="heading"></select
+        ></label>
+        <label class="o-picker__row"
+          >Text
+          <select data-font="body"></select
+        ></label>
+        <label class="o-picker__row"
+          >Code
+          <select data-font="mono"></select
+        ></label>
+      </section>
+
+      <section>
+        <h2>Shape</h2>
+        <label class="o-picker__row"
+          >Corners <input data-shape="radius" type="range" min="0" max="24" step="1"
+        /></label>
+        <label class="o-picker__row"
+          >Heading weight
+          <input data-shape="heading_weight" type="range" min="400" max="800" step="50"
+        /></label>
+        <label class="o-picker__row"
+          >Heading case
+          <select data-shape="heading_case">
+            <option value="none">as written</option>
+            <option value="uppercase">UPPERCASE</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Readability</h2>
+        <ul class="o-picker__contrast"></ul>
+      </section>
+
+      <footer class="o-picker__foot">
+        <span class="o-picker__status">Not saved</span>
+        <button class="o-picker__save">Save to deck.yaml</button>
+      </footer>
+    </aside>
+
+    <main class="o-picker__preview">
+      <div class="o-picker__nav">
+        <button data-step="-1">◀</button>
+        <span>Preview · use the arrows or click into the slide</span>
+        <button data-step="1">▶</button>
+      </div>
+      <iframe title="Deck preview"></iframe>
+    </main>
+
+    <script type="module" src="engine/client/theme-picker.js"></script>
+  </body>
+</html>

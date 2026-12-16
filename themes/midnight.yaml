@@ -1,0 +1,20 @@
+name: Midnight
+description: Dark background with one red accent. Made for renders, video and data.
+mode: dark
+colors:
+  background: "#0d0e10"
+  surface: "#17191c"
+  text: "#f4f4f2"
+  muted: "#a6a9ae"
+  accent: "#ff3b30"
+  accent_2: "#ffb02e"
+  line: "#2e3136"
+  series: ["#ff3b30", "#ffb02e", "#4fb3bf", "#d6d6d6", "#9d86ff", "#7bd389"]
+fonts:
+  heading: Inter
+  body: Inter
+  mono: JetBrains Mono
+shape:
+  radius: 0
+  heading_weight: 650
+  heading_case: none

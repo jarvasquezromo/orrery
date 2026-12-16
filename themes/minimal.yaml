@@ -1,0 +1,20 @@
+name: Minimal
+description: White, black and one strong accent. Uppercase headings, no decoration.
+mode: light
+colors:
+  background: "#ffffff"
+  surface: "#f3f3f3"
+  text: "#111111"
+  muted: "#555555"
+  accent: "#e63900"
+  accent_2: "#0055ff"
+  line: "#dddddd"
+  series: ["#111111", "#e63900", "#0055ff", "#8a8a8a", "#00a36c", "#a855f7"]
+fonts:
+  heading: IBM Plex Sans
+  body: IBM Plex Sans
+  mono: JetBrains Mono
+shape:
+  radius: 0
+  heading_weight: 700
+  heading_case: uppercase
