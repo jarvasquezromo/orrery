@@ -30,3 +30,26 @@ test("speaker notes split out and join back", () => {
   assert.equal(notes, "Say it");
   assert.equal(joinNotes(main, notes), "\n## Hi\n\n::: notes\nSay it\n:::\n");
 });
+
+test("partText gives a block's inside and a piece's markdown", async () => {
+  const { partText } = await import("../engine/client/arrange.js");
+  const body = "## Hi\n\n::: box x=1\nInside\n:::\n";
+  const piece = { dataset: { oSrc: "0", oLen: "5" } };
+  const block = { dataset: { oSrc: "7", oLen: "23", oBlock: "box" } };
+  assert.equal(partText(body, piece), "## Hi");
+  assert.equal(partText(body, block), "Inside");
+});
+
+test("splitNotes ignores a ::: notes shown inside a code example", () => {
+  const body = "```markdown\n::: notes\nExample\n:::\n```\n\n::: notes\nReal notes\n:::\n";
+  const { main, notes } = splitNotes(body);
+  assert.equal(notes, "Real notes");
+  assert.match(main, /::: notes\nExample\n:::/);
+});
+
+test("partName names parts in plain words", async () => {
+  const { partName } = await import("../engine/client/arrange.js");
+  assert.equal(partName({ tagName: "H2", dataset: {} }), "Heading");
+  assert.equal(partName({ tagName: "DIV", dataset: { oBlock: "left" } }), "Left column");
+  assert.equal(partName({ tagName: "DIV", dataset: { oBlock: "box" } }), "Box");
+});

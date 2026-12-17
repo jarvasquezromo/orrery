@@ -17,6 +17,7 @@ const KEY_T = 84;
 const config = window.ORRERY;
 
 function revealOptions() {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return {
     width: SLIDE_WIDTH,
     height: SLIDE_HEIGHT,
@@ -29,9 +30,9 @@ function revealOptions() {
     controls: false,
     progress: true,
     slideNumber: false,
-    transition: "fade",
+    transition: reduceMotion ? "none" : "fade",
     transitionSpeed: "fast",
-    backgroundTransition: "fade",
+    backgroundTransition: reduceMotion ? "none" : "fade",
     pdfSeparateFragments: false,
     totalTime: config.totalTime ?? undefined,
     defaultTiming: config.totalTime ? undefined : DEFAULT_SECONDS_PER_SLIDE,

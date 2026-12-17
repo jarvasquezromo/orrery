@@ -14,7 +14,7 @@ export default [
   },
   {
     // Functions here are serialized and run inside the page by Playwright.
-    files: ["engine/cli/browser.js", "engine/cli/check-page.js"],
+    files: ["engine/cli/browser.js", "engine/cli/check.js", "engine/cli/check-page.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

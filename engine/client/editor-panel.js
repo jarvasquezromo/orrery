@@ -4,33 +4,45 @@
 const PANEL_HTML = `
   <header class="o-editor__head">
     <span class="o-editor__where"></span>
-    <button data-action="close" title="Close (Esc)">×</button>
+    <button data-action="close" title="Close the editor (Esc)" aria-label="Close the editor">×</button>
   </header>
   <div class="o-editor__settings">
-    <label>Title<input data-field="title" placeholder="Short name for the overview"></label>
+    <label>Title<input data-field="title" placeholder="Name in the overview"></label>
     <label>Layout<select data-field="layout" class="o-editor__layouts"></select></label>
-    <label>Time (s)<input data-field="time" type="number" min="0" step="5"></label>
-    <label>Chapter<input data-field="section" placeholder="e.g. 02 · Method"></label>
+    <label>Planned seconds<input data-field="time" type="number" min="0" step="5"></label>
+    <label>Chapter<input data-field="section" placeholder="02 Method"></label>
   </div>
   <p class="o-editor__hint"></p>
-  <label class="o-editor__grow">Slide
+  <section class="o-editor__part" aria-live="polite">
+    <p class="o-editor__part-empty">Click a part of the slide, or press Tab, to move or edit it.</p>
+    <div class="o-editor__part-tools" hidden>
+      <span class="o-editor__part-name"></span>
+      <button data-tool="text" title="Edit its text (double-click or Enter)">Edit text</button>
+      <select data-tool="style" aria-label="Box style">
+        <option value="plain">Plain</option><option value="card">Card</option><option value="accent">Accent</option>
+      </select>
+      <button data-tool="reset" title="Let the layout place it again">Back to layout</button>
+      <button data-tool="delete" title="Delete this box (Delete key)">Delete box</button>
+    </div>
+  </section>
+  <label class="o-editor__grow">Slide text
     <textarea data-field="body" spellcheck="true"></textarea>
   </label>
   <label>Speaker notes
-    <textarea data-field="notes" rows="6" spellcheck="true"></textarea>
+    <textarea data-field="notes" rows="5" spellcheck="true"></textarea>
   </label>
   <div class="o-editor__actions">
-    <select data-field="newLayout" class="o-editor__layouts" title="Layout of the new slide"></select>
-    <button data-action="add">Add after</button>
-    <button data-action="duplicate">Duplicate</button>
-    <button data-action="up" title="Move earlier">↑</button>
-    <button data-action="down" title="Move later">↓</button>
-    <button data-action="delete" class="o-editor__danger">Delete</button>
+    <button data-action="box" title="A box you can place anywhere">Add text box</button>
+    <select data-field="newLayout" class="o-editor__layouts" aria-label="Layout of the new slide"></select>
+    <button data-action="add">Add slide</button>
+    <button data-action="duplicate">Duplicate slide</button>
+    <button data-action="up" title="Move this slide earlier" aria-label="Move this slide earlier">↑</button>
+    <button data-action="down" title="Move this slide later" aria-label="Move this slide later">↓</button>
+    <button data-action="delete" class="o-editor__danger">Delete slide</button>
   </div>
   <footer class="o-editor__foot">
-    <span class="o-editor__status">Saved</span>
-    <span><kbd>::: left</kbd> … <kbd>:::</kbd> regions · <kbd>::: step</kbd> click reveal ·
-      <a href="docs" target="_blank" data-docs>syntax</a> · <a data-theme>theme</a></span>
+    <span class="o-editor__status" role="status">Saved</span>
+    <span class="o-editor__links"><a data-docs target="_blank">Writing help</a><a data-theme>Theme</a><span><kbd>Ctrl Z</kbd> undo</span></span>
   </footer>`;
 
 export function buildPanel() {

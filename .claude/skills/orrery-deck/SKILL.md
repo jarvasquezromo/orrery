@@ -31,6 +31,9 @@ Choosing layouts:
 - new chapter → `section`
 - one photo or render → `full`
 - an idea built up in steps → `content` with `::: step` blocks
+- a label exactly on a figure, or a hand-arranged slide → `::: box x= y= w=`
+  on any layout, or the `free` layout (docs/AUTHORING.md, "Placing things
+  freely"); keep the author's own positions unless asked
 
 ## 3. Write
 
