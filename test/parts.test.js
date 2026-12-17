@@ -53,3 +53,9 @@ test("snapRect snaps to the grid and keeps parts on the slide", () => {
   assert.deepEqual(snapRect({ x: -4, y: 10.26, w: 140 }), { x: 0, y: 10.5, w: 100 });
   assert.equal(formatOpenLine("box", { w: 3, x: 1, note: "a b" }), '::: box x=1 w=3 note="a b"');
 });
+
+test("restore puts back the text the editor remembered (undo)", async () => {
+  const { PART_OPERATIONS } = await import("../engine/server/parts.js");
+  const moved = placePart(BODY, HEADING.offset, { x: 1, y: 1, w: 20 });
+  assert.equal(PART_OPERATIONS.restore(moved, { body: BODY }), BODY);
+});

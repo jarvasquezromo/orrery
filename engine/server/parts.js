@@ -204,4 +204,6 @@ export const PART_OPERATIONS = {
   delete: (body, input) => deletePart(body, input.offset),
   style: (body, input) => setPartStyle(body, input.offset, input.style),
   add: (body, input) => addBox(body, input.rect, input.text),
+  // Undo: the editor sends back the text it had before a change.
+  restore: (_body, input) => String(input.body ?? ""),
 };

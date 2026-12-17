@@ -146,18 +146,23 @@ Peak at **1.2 M steps**
 
 ### In the editor
 
-With the editor open (**E**), every part of the slide can be arranged:
+With the editor open (**E**), every part of the slide can be arranged. The
+tools for the selected part are in the panel, so nothing covers the slide.
 
-| Do this                     | What happens                                               |
-| --------------------------- | ---------------------------------------------------------- |
-| click a part                | selects it (heading, paragraph, list, column, chart, box…) |
-| drag it                     | moves it; the position is saved in the file                |
-| pull the corner             | resizes it                                                 |
-| arrow keys (Shift: big)     | nudge it by 0.5 % (5 %)                                    |
-| double-click                | edit its text in place; Ctrl/Cmd+Enter saves, Esc cancels  |
-| **+ Text box**              | adds a new box                                             |
-| toolbar: style, Delete      | change a box's look, or remove it (also the Delete key)    |
-| toolbar: **Back to layout** | removes the position, so the layout places it again        |
+| Do this                      | What happens                                               |
+| ---------------------------- | ---------------------------------------------------------- |
+| click a part, or Tab to it   | selects it (heading, paragraph, list, column, chart, box…) |
+| drag it                      | moves it; the position is saved in the file                |
+| pull the corner              | resizes it                                                 |
+| arrow keys (Shift: big)      | nudge it by 0.5 % (5 %)                                    |
+| double-click, or Enter       | edit its text in place; Ctrl/Cmd+Enter saves, Esc cancels  |
+| **Add text box**             | adds a new box                                             |
+| panel: style, **Delete box** | change a box's look, or remove it (also the Delete key)    |
+| panel: **Back to layout**    | removes the position, so the layout places it again        |
+| Ctrl/Cmd+Z                   | undoes the last change to this slide                       |
+
+Click steps (`::: step`) are all shown while the editor is open, marked with
+a thin line on their left, so you can arrange them too.
 
 Moving a block (a column, the media area, a stat) adds `x y w h` to its
 `:::` line. Moving loose text (a heading or a paragraph) wraps it in a

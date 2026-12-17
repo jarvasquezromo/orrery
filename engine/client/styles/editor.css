@@ -3,6 +3,11 @@
  * because it is not part of the 1920 x 1080 slide.
  */
 
+:root {
+  /* Narrower on small screens, so the slide keeps most of the width. */
+  --o-editor-width: clamp(340px, 34vw, 560px);
+}
+
 .o-editor {
   position: fixed;
   top: 0;
@@ -13,7 +18,7 @@
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  width: 560px;
+  width: var(--o-editor-width);
   padding: 14px 18px;
   border-left: 1px solid var(--o-line);
   font:
@@ -28,17 +33,15 @@
 }
 
 .o-editing .reveal {
-  width: calc(100% - 560px);
+  width: calc(100% - var(--o-editor-width));
 }
 
 .o-editor label {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--o-muted);
 }
 
@@ -187,40 +190,71 @@
   cursor: grabbing;
 }
 
-/* Small toolbar for the selected part, and the inline text editor.
-   Screen-sized, fixed to the window. */
-
-.o-parttools {
-  position: fixed;
-  z-index: 110;
+.o-editor__links {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--o-line);
-  border-radius: 6px;
-  font:
-    13px/1.2 system-ui,
-    sans-serif;
-  background: var(--o-surface);
+  gap: 14px;
 }
 
-.o-parttools[hidden] {
+/* The selected part's tools, in the panel. */
+
+.o-editor__part {
+  padding: 8px 10px;
+  border: 1px solid var(--o-line);
+  border-radius: 4px;
+  background: var(--o-bg);
+}
+
+.o-editor__part p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--o-muted);
+}
+
+.o-editor__part-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.o-editor__part-tools[hidden],
+.o-editor__part-tools [hidden],
+.o-editor__part p[hidden] {
   display: none;
 }
 
-.o-parttools button,
-.o-parttools select {
-  padding: 4px 8px;
-  border: 1px solid var(--o-line);
-  border-radius: 4px;
-  font: inherit;
-  color: var(--o-text);
-  background: var(--o-bg);
-  cursor: pointer;
+.o-editor__part-name {
+  margin-right: auto;
+  font-weight: 600;
 }
 
-.o-parttools button:hover {
-  border-color: var(--o-accent);
+.o-editor__part-tools select {
+  width: auto;
+}
+
+/* Keyboard focus is always visible. */
+
+.o-editor button:focus-visible,
+.o-editor a:focus-visible,
+.o-editor select:focus-visible {
+  outline: 2px solid var(--o-accent);
+  outline-offset: 2px;
+}
+
+.o-editing .reveal .slides [data-o-src]:focus-visible {
+  outline: 3px solid var(--o-accent);
+  outline-offset: 6px;
+}
+
+/* Click steps are all shown while editing, so they can be arranged. */
+
+.o-editing .reveal .slides .fragment {
+  visibility: inherit;
+  opacity: 1;
+}
+
+.o-editing .reveal .slides .o-step {
+  box-shadow: -14px 0 0 -10px var(--o-muted);
 }
 
 .o-inline-edit {

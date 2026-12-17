@@ -39,3 +39,17 @@ test("partText gives a block's inside and a piece's markdown", async () => {
   assert.equal(partText(body, piece), "## Hi");
   assert.equal(partText(body, block), "Inside");
 });
+
+test("splitNotes ignores a ::: notes shown inside a code example", () => {
+  const body = "```markdown\n::: notes\nExample\n:::\n```\n\n::: notes\nReal notes\n:::\n";
+  const { main, notes } = splitNotes(body);
+  assert.equal(notes, "Real notes");
+  assert.match(main, /::: notes\nExample\n:::/);
+});
+
+test("partName names parts in plain words", async () => {
+  const { partName } = await import("../engine/client/arrange.js");
+  assert.equal(partName({ tagName: "H2", dataset: {} }), "Heading");
+  assert.equal(partName({ tagName: "DIV", dataset: { oBlock: "left" } }), "Left column");
+  assert.equal(partName({ tagName: "DIV", dataset: { oBlock: "box" } }), "Box");
+});

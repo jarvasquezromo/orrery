@@ -1,8 +1,10 @@
 /**
- * Arrange parts on the slide while the editor is open: click a part to
- * select it, drag to move, pull the corner to resize, arrows to nudge,
- * double-click to edit its text. Every change is one request to the server,
- * which rewrites only that part of the slide file (see engine/server/parts.js).
+ * Arrange parts on the slide while the editor is open: click a part (or Tab
+ * to it) to select it, drag to move, pull the corner to resize, arrows to
+ * nudge, double-click or Enter to edit its text. The tools for the selected
+ * part sit in the editor panel, so nothing covers the slide. Every change is
+ * one request to the server, which rewrites only that part of the slide file
+ * (see engine/server/parts.js).
  */
 const MIN_DRAG_PX = 4;
 const NUDGE = 0.5;
@@ -10,14 +12,22 @@ const BIG_NUDGE = 5;
 const MEDIA = "o-chart, o-sim, img, video, svg, pre, table";
 const CONTROLS = "input, button, select, textarea, a";
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-
-const TOOLBAR_HTML = `
-  <button data-tool="text" title="Edit text (double-click)">Edit text</button>
-  <select data-tool="style" title="Box style">
-    <option value="plain">plain</option><option value="card">card</option><option value="accent">accent</option>
-  </select>
-  <button data-tool="reset" title="Put it back into the layout">Back to layout</button>
-  <button data-tool="delete" title="Delete this box (Delete key)">Delete</button>`;
+const PART_NAMES = {
+  H1: "Heading",
+  H2: "Heading",
+  H3: "Heading",
+  H4: "Heading",
+  P: "Text",
+  UL: "List",
+  OL: "List",
+  TABLE: "Table",
+  PRE: "Code",
+  BLOCKQUOTE: "Quote",
+  "O-CHART": "Chart",
+  "O-SIM": "Simulation",
+  IMG: "Image",
+  VIDEO: "Video",
+};
 
 /**
  * The text an author edits for a part: a markdown piece as written, or the
@@ -34,20 +44,34 @@ export function partText(body, el) {
   return raw.replace(/\n$/, "").split("\n").slice(1, -1).join("\n");
 }
 
+/**
+ * A short human name for a part: "Heading", "Box", "Left column", …
+ * @param {{ tagName: string, dataset: { oBlock?: string } }} el
+ */
+export function partName(el) {
+  const block = el.dataset.oBlock;
+  if (block === "left" || block === "right") {
+    return `${block[0].toUpperCase()}${block.slice(1)} column`;
+  }
+  if (block) {
+    return `${block[0].toUpperCase()}${block.slice(1)}`;
+  }
+  return PART_NAMES[el.tagName] ?? "Part";
+}
+
 const isBox = (el) => el?.dataset.oBlock === "box";
 const isTyping = () => document.activeElement?.matches("input, textarea, select");
 
 export class Arranger {
-  /** @param {{ deck: object, isOpen: boolean, slide: object, partOp: Function }} editor */
-  constructor(editor) {
+  /**
+   * @param {{ deck: object, isOpen: boolean, slide: object, partOp: Function }} editor
+   * @param {HTMLElement} tools the "selected part" row of the editor panel
+   */
+  constructor(editor, tools) {
     this.editor = editor;
+    this.tools = tools;
     this.selected = null;
     this.drag = null;
-    this.toolbar = document.createElement("div");
-    this.toolbar.className = "o-parttools";
-    this.toolbar.hidden = true;
-    this.toolbar.innerHTML = TOOLBAR_HTML;
-    document.body.append(this.toolbar);
   }
 
   get section() {
@@ -58,6 +82,18 @@ export class Arranger {
   partAt(target) {
     const el = target.closest?.("[data-o-src]");
     return el && this.section?.contains(el) ? el : null;
+  }
+
+  /** Let Tab reach the parts of the current slide while editing. */
+  makeFocusable(on = this.editor.isOpen) {
+    for (const el of document.querySelectorAll(".reveal .slides [data-o-src]")) {
+      if (on && this.section.contains(el)) {
+        el.tabIndex = 0;
+        el.setAttribute("aria-label", partName(el));
+      } else {
+        el.removeAttribute("tabindex");
+      }
+    }
   }
 
   /** A part's box in percent of the slide. */
@@ -73,39 +109,40 @@ export class Arranger {
   }
 
   select(el) {
-    this.section
-      ?.querySelectorAll(".o-selected")
-      .forEach((old) => old.classList.remove("o-selected"));
-    this.section?.querySelectorAll(".o-handle").forEach((handle) => handle.remove());
+    document.querySelectorAll(".o-selected").forEach((old) => old.classList.remove("o-selected"));
+    document.querySelectorAll(".o-handle").forEach((handle) => handle.remove());
     this.selected = el;
-    if (!el) {
-      this.toolbar.hidden = true;
-      return;
+    if (el) {
+      el.classList.add("o-selected");
+      const handle = document.createElement("div");
+      handle.className = "o-handle";
+      handle.title = "Drag to resize";
+      el.append(handle);
     }
-    el.classList.add("o-selected");
-    const handle = document.createElement("div");
-    handle.className = "o-handle";
-    el.append(handle);
-    this.showToolbar();
+    this.showTools();
   }
 
   /** Select the part that now starts at `offset` (after the slide re-rendered). */
   reselect(offset) {
-    this.select(this.section.querySelector(`[data-o-src="${offset}"]`));
+    this.makeFocusable();
+    const el = offset === undefined ? null : this.section.querySelector(`[data-o-src="${offset}"]`);
+    this.select(el);
+    el?.focus({ preventScroll: true });
   }
 
-  showToolbar() {
+  showTools() {
     const el = this.selected;
-    const box = el.getBoundingClientRect();
-    this.toolbar.querySelector('[data-tool="style"]').hidden = !isBox(el);
-    this.toolbar.querySelector('[data-tool="style"]').value =
-      el.className.match(/o-box--(\w+)/)?.[1] ?? "plain";
-    this.toolbar.querySelector('[data-tool="delete"]').hidden = !isBox(el);
-    this.toolbar.querySelector('[data-tool="reset"]').hidden = !el.classList.contains("o-placed");
-    this.toolbar.hidden = false;
-    const top = box.top - this.toolbar.offsetHeight - 12;
-    this.toolbar.style.top = `${Math.max(4, top)}px`;
-    this.toolbar.style.left = `${Math.max(4, box.left)}px`;
+    this.tools.querySelector(".o-editor__part-empty").hidden = Boolean(el);
+    this.tools.querySelector(".o-editor__part-tools").hidden = !el;
+    if (!el) {
+      return;
+    }
+    const style = this.tools.querySelector('[data-tool="style"]');
+    this.tools.querySelector(".o-editor__part-name").textContent = partName(el);
+    style.hidden = !isBox(el);
+    style.value = el.className.match(/o-box--(\w+)/)?.[1] ?? "plain";
+    this.tools.querySelector('[data-tool="delete"]').hidden = !isBox(el);
+    this.tools.querySelector('[data-tool="reset"]').hidden = !el.classList.contains("o-placed");
   }
 
   async run(input) {
@@ -113,8 +150,10 @@ export class Arranger {
     await this.editor.partOp(input);
     if (input.op === "delete") {
       this.select(null);
+      this.makeFocusable();
     } else if (input.op === "add") {
-      this.select([...this.section.querySelectorAll('[data-o-block="box"]')].at(-1) ?? null);
+      const boxes = this.section.querySelectorAll('[data-o-block="box"]');
+      this.reselect(boxes[boxes.length - 1]?.dataset.oSrc);
     } else {
       this.reselect(offset);
     }
@@ -182,14 +221,17 @@ export class Arranger {
     const { x, y, w, h } = drag.start;
     drag.rect = drag.resizing ? { x, y, w: w + px, h: h + py } : { x: x + px, y: y + py, w, h };
     this.preview(drag.el, drag.rect, drag.keepHeight);
-    this.showToolbar();
   }
 
   onPointerUp() {
     const drag = this.drag;
     this.drag = null;
     document.body.classList.remove("o-arranging");
-    if (!drag?.moved) {
+    if (!drag) {
+      return;
+    }
+    if (!drag.moved) {
+      drag.el.focus({ preventScroll: true });
       return;
     }
     const rect = { ...drag.rect };
@@ -199,22 +241,28 @@ export class Arranger {
     this.run({ op: "place", offset: Number(drag.el.dataset.oSrc), rect });
   }
 
-  /** Arrows nudge the selected part, Delete removes a box, Escape lets go. */
+  nudge(el, arrow, big) {
+    const step = big ? BIG_NUDGE : NUDGE;
+    const rect = this.rectOf(el);
+    const next = { x: rect.x + arrow[0] * step, y: rect.y + arrow[1] * step, w: rect.w };
+    const keepHeight = el.style.getPropertyValue("--o-h") !== "";
+    const placed = keepHeight ? { ...next, h: rect.h } : next;
+    this.run({ op: "place", offset: Number(el.dataset.oSrc), rect: placed });
+  }
+
+  /** Arrows nudge, Enter edits, Delete removes a box, Escape lets go. */
   onKeyDown(event) {
     if (!this.editor.isOpen || !this.selected || isTyping()) {
       return;
     }
     const el = this.selected;
-    const offset = Number(el.dataset.oSrc);
     const arrow = ARROWS[event.key];
     if (arrow) {
-      const step = event.shiftKey ? BIG_NUDGE : NUDGE;
-      const rect = this.rectOf(el);
-      const keepHeight = el.style.getPropertyValue("--o-h") !== "";
-      const next = { x: rect.x + arrow[0] * step, y: rect.y + arrow[1] * step, w: rect.w };
-      this.run({ op: "place", offset, rect: keepHeight ? { ...next, h: rect.h } : next });
+      this.nudge(el, arrow, event.shiftKey);
+    } else if (event.key === "Enter") {
+      this.editText(el);
     } else if ((event.key === "Delete" || event.key === "Backspace") && isBox(el)) {
-      this.run({ op: "delete", offset });
+      this.run({ op: "delete", offset: Number(el.dataset.oSrc) });
     } else if (event.key === "Escape") {
       this.select(null);
     } else {
@@ -233,11 +281,13 @@ export class Arranger {
     const input = document.createElement("textarea");
     input.className = "o-inline-edit";
     input.value = original;
+    input.setAttribute("aria-label", `Edit ${partName(el).toLowerCase()}`);
+    input.title = "Ctrl+Enter saves, Esc cancels";
     Object.assign(input.style, {
-      left: `${box.left}px`,
-      top: `${box.top}px`,
-      width: `${Math.max(box.width, 280)}px`,
-      height: `${Math.max(box.height, 90)}px`,
+      left: `${Math.max(4, box.left)}px`,
+      top: `${Math.max(4, box.top)}px`,
+      width: `${Math.max(box.width, 320)}px`,
+      height: `${Math.max(box.height, 100)}px`,
     });
     let done = false;
     const finish = (save) => {
@@ -248,6 +298,8 @@ export class Arranger {
       input.remove();
       if (save && input.value !== original) {
         this.run({ op: "text", offset, text: input.value });
+      } else {
+        el.focus({ preventScroll: true });
       }
     };
     input.addEventListener("blur", () => finish(true));
@@ -263,7 +315,7 @@ export class Arranger {
     input.focus();
   }
 
-  onToolbar(event) {
+  onTool(event) {
     const tool = event.target.dataset.tool;
     const el = this.selected;
     if (!el || !tool || (tool === "style" && event.type === "click")) {
@@ -279,15 +331,25 @@ export class Arranger {
     actions[tool]?.();
   }
 
+  onFocusIn(event) {
+    const el = this.editor.isOpen ? this.partAt(event.target) : null;
+    if (el && el === event.target && el !== this.selected) {
+      this.select(el);
+    }
+  }
+
   listen() {
     window.addEventListener("pointerdown", (event) => this.onPointerDown(event));
     window.addEventListener("pointermove", (event) => this.onPointerMove(event));
     window.addEventListener("pointerup", () => this.onPointerUp());
     // Capture, so arrow keys move the part instead of changing the slide.
     window.addEventListener("keydown", (event) => this.onKeyDown(event), true);
-    this.toolbar.addEventListener("click", (event) => this.onToolbar(event));
-    this.toolbar.addEventListener("change", (event) => this.onToolbar(event));
-    this.editor.deck.on("slidechanged", () => this.select(null));
-    window.addEventListener("resize", () => this.selected && this.showToolbar());
+    document.addEventListener("focusin", (event) => this.onFocusIn(event));
+    this.tools.addEventListener("click", (event) => this.onTool(event));
+    this.tools.addEventListener("change", (event) => this.onTool(event));
+    this.editor.deck.on("slidechanged", () => {
+      this.select(null);
+      this.makeFocusable();
+    });
   }
 }
