@@ -19,7 +19,8 @@ PowerPoint, and speaker notes that live somewhere else. In Orrery:
   diff, review and write with an AI.
 - **Charts read your data files**: change the CSV and the chart updates.
 - **Simulations run on the slide**, with sliders you can move while you talk.
-- **Edit in the browser** (press **E**): every change is saved to the file.
+- **Edit in the browser** (press **E**): drag, resize and edit any part of a
+  slide, and add text boxes anywhere. Every change is saved to the file.
 - **Pick a theme** (press **T**): presets, your own colors and fonts, a live
   preview and a contrast check.
 - **Speaker view** (press **S**): notes, timer and pace against the planned
@@ -79,9 +80,9 @@ Point at the gap at one million steps.
 :::
 ```
 
-Eight layouts (`title`, `section`, `content`, `two-column`, `figure`,
-`stats`, `quote`, `full`), blocks for notes, click steps, cards and captions,
-charts, simulations, math and code. Full reference:
+Nine layouts (`title`, `section`, `content`, `two-column`, `figure`,
+`stats`, `quote`, `full`, `free`), blocks for notes, click steps, cards,
+captions and freely placed boxes, charts, simulations, math and code. Full reference:
 [docs/AUTHORING.md](docs/AUTHORING.md).
 
 ## Commands

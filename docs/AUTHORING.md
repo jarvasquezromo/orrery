@@ -101,6 +101,7 @@ Point at the overshoot first, then at the settling time.
 | `stats`      | big numbers (`## 273` then one line each)    | `stat` (repeat) |
 | `quote`      | one statement, large                         |                 |
 | `full`       | media edge to edge with a caption over it    | `media`         |
+| `free`       | a blank slide: everything is a placed `box`  | `box` (repeat)  |
 
 Run `npx orrery layouts` for the same list from the code.
 
@@ -115,6 +116,7 @@ can be nested. `:::` inside code blocks is left alone.
 | `::: step`     | appears on the next click                |
 | `::: card`     | a panel on the surface color             |
 | `::: caption`  | small source or explanation line         |
+| `::: box`      | placed anywhere (see below)              |
 | layout regions | `left`, `right`, `media`, `stat`, `meta` |
 
 ### Text
@@ -123,6 +125,44 @@ Markdown as usual: `##` headings, lists, **bold**, `code`, tables, images
 `![alt](media/photo.jpg)`. `*word*` in a heading colors it with the accent.
 Math: `$e = x^\ast - x$` inline, `$$ … $$` on its own lines (KaTeX, offline).
 Write `\$` for a literal dollar sign next to a number.
+
+## Placing things freely
+
+Layouts arrange a slide for you. When you want something exactly somewhere
+(a label on a chart, a note in a corner), place it:
+
+```markdown
+::: box x=62 y=18 w=30 style=card
+Peak at **1.2 M steps**
+:::
+```
+
+- `x`, `y`: left and top edge, `w`, `h`: width and height, all in percent
+  of the slide. `h` is optional; without it the box is as tall as its text.
+- `style`: `plain` (default), `card` or `accent`. Colors come from the theme.
+- A box can hold anything a slide can: text, a list, a chart, a simulation.
+- Any other top-level block takes the same `x y w h`, so layout parts can be
+  placed too: `::: media x=5 y=20 w=55 h=65`.
+
+### In the editor
+
+With the editor open (**E**), every part of the slide can be arranged:
+
+| Do this                     | What happens                                               |
+| --------------------------- | ---------------------------------------------------------- |
+| click a part                | selects it (heading, paragraph, list, column, chart, box…) |
+| drag it                     | moves it; the position is saved in the file                |
+| pull the corner             | resizes it                                                 |
+| arrow keys (Shift: big)     | nudge it by 0.5 % (5 %)                                    |
+| double-click                | edit its text in place; Ctrl/Cmd+Enter saves, Esc cancels  |
+| **+ Text box**              | adds a new box                                             |
+| toolbar: style, Delete      | change a box's look, or remove it (also the Delete key)    |
+| toolbar: **Back to layout** | removes the position, so the layout places it again        |
+
+Moving a block (a column, the media area, a stat) adds `x y w h` to its
+`:::` line. Moving loose text (a heading or a paragraph) wraps it in a
+`::: box`. **Back to layout** undoes either, exactly. `orrery check` warns
+when a placed part covers another one.
 
 ## Charts: `<o-chart>`
 
@@ -174,16 +214,16 @@ Files in `media/` and `data/` stay on your machine (gitignored).
 
 ## In the browser (`npx orrery dev my-talk`)
 
-| Key       | Action                                                 |
-| --------- | ------------------------------------------------------ |
-| → / Space | next step or slide                                     |
-| E         | editor for this slide; double-click text to jump to it |
-| T         | theme picker with live preview and contrast check      |
-| S         | speaker view: notes, timer, pace against `time:`       |
-| O / Esc   | overview                                               |
-| G         | go to slide number                                     |
-| F         | fullscreen                                             |
-| ?         | all keys                                               |
+| Key       | Action                                                |
+| --------- | ----------------------------------------------------- |
+| → / Space | next step or slide                                    |
+| E         | editor: drag, resize and edit the parts of this slide |
+| T         | theme picker with live preview and contrast check     |
+| S         | speaker view: notes, timer, pace against `time:`      |
+| O / Esc   | overview                                              |
+| G         | go to slide number                                    |
+| F         | fullscreen                                            |
+| ?         | all keys                                              |
 
 The editor saves to the slide's file as you type. Files changed by anything
 else (an AI, your text editor) reload the page by themselves.

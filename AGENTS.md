@@ -60,6 +60,18 @@ npm run check                          # REQUIRED after every engine change
 6. If the author has `orrery dev` open, the page reloads by itself when you
    save. Tell them which slides changed.
 
+### Placing things
+
+- Prefer layouts. They keep slides consistent and survive edits. Use
+  `::: box x= y= w=` (or `x y w h` on a layout block) for callouts, labels
+  on figures, or when the author asks for an exact position.
+- Positions are percent of the slide. Keep 6 % from the left and right edges
+  and leave the bottom 8 % for the footer.
+- The author may have moved parts by hand in the editor; keep their `x y w h`
+  unless they ask you to change the arrangement.
+- `orrery check` warns when a placed part covers another. Check the
+  screenshot: a label on a chart can be intended, text on text never is.
+
 ### Data
 
 - Charts read CSV or JSON from `data/` with `<o-chart>`. If the author asks

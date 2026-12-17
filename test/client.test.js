@@ -30,3 +30,12 @@ test("speaker notes split out and join back", () => {
   assert.equal(notes, "Say it");
   assert.equal(joinNotes(main, notes), "\n## Hi\n\n::: notes\nSay it\n:::\n");
 });
+
+test("partText gives a block's inside and a piece's markdown", async () => {
+  const { partText } = await import("../engine/client/arrange.js");
+  const body = "## Hi\n\n::: box x=1\nInside\n:::\n";
+  const piece = { dataset: { oSrc: "0", oLen: "5" } };
+  const block = { dataset: { oSrc: "7", oLen: "23", oBlock: "box" } };
+  assert.equal(partText(body, piece), "## Hi");
+  assert.equal(partText(body, block), "Inside");
+});

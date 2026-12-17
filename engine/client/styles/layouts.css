@@ -81,6 +81,7 @@
 }
 
 .o-layout--figure .o-region--media {
+  grid-column: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -93,6 +94,7 @@
 }
 
 .o-layout--figure .o-main {
+  grid-column: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -170,4 +172,50 @@
 
 .o-layout--full .o-main:empty {
   display: none;
+}
+
+/* two-column: keep each column in its own track, even when the other is moved */
+
+.o-layout--two-column .o-region--left {
+  grid-column: 1;
+}
+
+.o-layout--two-column .o-region--right {
+  grid-column: 2;
+}
+
+/* Placed parts: any block with x/y/w(/h), in percent of the slide.
+   Written by dragging in the editor, or by hand: ::: box x=60 y=20 w=30 */
+
+.reveal .slides > section .o-placed {
+  position: absolute;
+  inset: auto;
+  top: var(--o-y);
+  left: var(--o-x);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  width: var(--o-w);
+  height: var(--o-h, auto);
+  margin: 0;
+}
+
+.o-placed o-chart,
+.o-placed o-sim {
+  min-height: 0;
+}
+
+/* Box looks: plain (default), card, accent */
+
+.o-box--card {
+  padding: 28px 32px;
+  border-radius: var(--o-radius);
+  background: var(--o-surface);
+}
+
+.o-box--accent {
+  padding: 4px 0 4px 28px;
+  border-left: 6px solid var(--o-accent);
 }

@@ -2,15 +2,16 @@
  * The slide editor (dev mode, press E). It edits the slide's text file
  * through the local server: settings at the top, the slide text, and the
  * speaker notes. Every change is saved to disk and shown at once.
- * Double-click any text on a slide to jump to it in the editor.
+ * While it is open, parts of the slide can be moved, resized and edited in
+ * place (arrange.js).
  */
+import { Arranger } from "./arrange.js";
 import { buildPanel, fillLayoutOptions } from "./editor-panel.js";
 
 const SAVE_DELAY_MS = 400;
 const STORAGE_KEY = "orrery-editor-open";
 const NOTES_BLOCK = /\n*^:::[ \t]*notes[ \t]*\n([\s\S]*?)^:::[ \t]*$\n?/m;
 const SETTING_FIELDS = ["title", "layout", "time", "section"];
-const MAX_JUMP_TEXT = 60;
 
 /**
  * Split the speaker notes out of a slide body.
@@ -66,6 +67,7 @@ class SlideEditor {
     this.slide = null;
     this.timer = null;
     this.toggle = () => (this.isOpen ? this.close() : this.open());
+    this.arranger = new Arranger(this);
   }
 
   async request(method, path, body) {
@@ -147,8 +149,28 @@ class SlideEditor {
     const path = `/slide/${encodeURIComponent(this.slide.file)}`;
     try {
       const result = await this.request("PUT", path, content);
-      Object.assign(this.slide, content);
+      // Keep the server's copy: part positions refer to it exactly.
+      this.slide.meta = result.meta;
+      this.slide.body = result.body;
       this.replaceSection(result.html);
+      this.setStatus("Saved");
+    } catch (error) {
+      this.setStatus(`Not saved: ${error.message}`);
+    }
+  }
+
+  /** Move, restyle, edit or add a part of the slide (see arrange.js). */
+  async partOp(input) {
+    if (this.timer) {
+      await this.save();
+    }
+    const path = `/slide/${encodeURIComponent(this.slide.file)}/part`;
+    try {
+      const result = await this.request("POST", path, input);
+      this.slide.meta = result.meta;
+      this.slide.body = result.body;
+      this.replaceSection(result.html);
+      this.showSlide();
       this.setStatus("Saved");
     } catch (error) {
       this.setStatus(`Not saved: ${error.message}`);
@@ -186,6 +208,7 @@ class SlideEditor {
   }
 
   async close() {
+    this.arranger.select(null);
     await this.save();
     document.body.classList.remove("o-editing");
     this.isOpen = false;
@@ -193,21 +216,16 @@ class SlideEditor {
     this.deck.layout();
   }
 
-  /** Double-click on slide text: select the same text in the editor. */
-  async jumpToText(event) {
-    const element = event.target.closest(".o-frame *");
-    const text = element?.textContent.trim().split("\n")[0].slice(0, MAX_JUMP_TEXT);
-    if (!text) {
+  /** Double-click a part of the slide: edit its text right there. */
+  async editInPlace(event) {
+    const part = this.arranger.partAt(event.target);
+    if (!part) {
       return;
     }
     if (!this.isOpen) {
       await this.open();
     }
-    const at = this.fields.body.value.indexOf(text);
-    if (at >= 0) {
-      this.fields.body.focus();
-      this.fields.body.setSelectionRange(at, at + text.length);
-    }
+    this.arranger.editText(this.arranger.partAt(event.target) ?? part);
   }
 
   onKey(event) {
@@ -229,6 +247,7 @@ class SlideEditor {
           layout: this.fields.newLayout.value,
           after: this.slide.file,
         }),
+      box: () => this.arranger.run({ op: "add" }),
       duplicate: () => this.changeStructure("duplicate"),
       delete: () => this.changeStructure("delete"),
       up: () => this.index() > 0 && this.changeStructure("move", { to: this.index() - 1 }),
@@ -249,7 +268,8 @@ class SlideEditor {
     });
     document
       .querySelector(".reveal .slides")
-      .addEventListener("dblclick", (event) => this.jumpToText(event));
+      .addEventListener("dblclick", (event) => this.editInPlace(event));
+    this.arranger.listen();
     if (openState.load()) {
       this.open();
     }

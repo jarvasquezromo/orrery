@@ -22,6 +22,7 @@ const PANEL_HTML = `
   <div class="o-editor__actions">
     <select data-field="newLayout" class="o-editor__layouts" title="Layout of the new slide"></select>
     <button data-action="add">Add after</button>
+    <button data-action="box" title="A text box you can drag anywhere">+ Text box</button>
     <button data-action="duplicate">Duplicate</button>
     <button data-action="up" title="Move earlier">↑</button>
     <button data-action="down" title="Move later">↓</button>

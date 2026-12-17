@@ -141,3 +141,102 @@
     12px ui-monospace,
     monospace;
 }
+
+/* Arranging parts on the slide (while the editor is open).
+   Sizes here are in slide pixels (1920 x 1080), scaled with the slide. */
+
+.o-editing .reveal .slides [data-o-src] {
+  cursor: grab;
+}
+
+.o-editing .reveal .slides [data-o-src]:hover {
+  outline: 2px dashed var(--o-muted);
+  outline-offset: 6px;
+}
+
+.o-editing .reveal .slides .o-selected,
+.o-editing .reveal .slides .o-selected:hover {
+  outline: 3px solid var(--o-accent);
+  outline-offset: 6px;
+}
+
+.o-editing .reveal .slides .o-selected:not(.o-placed) {
+  position: relative;
+}
+
+.o-handle {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  z-index: 5;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--o-accent);
+  cursor: nwse-resize;
+}
+
+.o-arranging .reveal .slides section.present {
+  background-image:
+    linear-gradient(to right, var(--o-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--o-line) 1px, transparent 1px);
+  background-size: 5% 5%;
+}
+
+.o-arranging .reveal .slides [data-o-src] {
+  cursor: grabbing;
+}
+
+/* Small toolbar for the selected part, and the inline text editor.
+   Screen-sized, fixed to the window. */
+
+.o-parttools {
+  position: fixed;
+  z-index: 110;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--o-line);
+  border-radius: 6px;
+  font:
+    13px/1.2 system-ui,
+    sans-serif;
+  background: var(--o-surface);
+}
+
+.o-parttools[hidden] {
+  display: none;
+}
+
+.o-parttools button,
+.o-parttools select {
+  padding: 4px 8px;
+  border: 1px solid var(--o-line);
+  border-radius: 4px;
+  font: inherit;
+  color: var(--o-text);
+  background: var(--o-bg);
+  cursor: pointer;
+}
+
+.o-parttools button:hover {
+  border-color: var(--o-accent);
+}
+
+.o-inline-edit {
+  position: fixed;
+  z-index: 120;
+  box-sizing: border-box;
+  min-width: 280px;
+  min-height: 90px;
+  padding: 8px 10px;
+  border: 2px solid var(--o-accent);
+  border-radius: 6px;
+  font:
+    14px/1.45 ui-monospace,
+    "JetBrains Mono Variable",
+    monospace;
+  color: var(--o-text);
+  background: var(--o-bg);
+  resize: both;
+}

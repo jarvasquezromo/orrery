@@ -1,8 +1,13 @@
+import { fileURLToPath } from "node:url";
 import { loadDeck } from "../server/deck.js";
 import { requireDeck } from "./args.js";
 import { openDeck, showSlide } from "./browser.js";
-import { MIN_FONT_PX, inspectSlide } from "./check-page.js";
 import { checkStatic, formatTime } from "./check-static.js";
+
+export const MIN_FONT_PX = 24;
+/** Share of the smaller part that may be covered before "overlap" is reported. */
+export const MAX_OVERLAP = 0.15;
+const INSPECT_SCRIPT = fileURLToPath(new URL("./check-page.js", import.meta.url));
 
 export const summary = "Find problems: missing files, overflow, small text, low contrast, timing.";
 export const usage = "check <deck> [--no-browser] [--strict]";
@@ -13,17 +18,20 @@ With Chrome (default) it also opens every slide and checks:
   overflow   text that leaves the slide or a slide that is too full
   small text anything under ${MIN_FONT_PX}px on the 1920 x 1080 slide
   contrast   text below WCAG AA against its background
+  overlap    a placed part covering another part
 
 Exit code 1 when there are errors (or warnings, with --strict).
 Run it after every change; it is the AI's definition of done.`;
 
 async function checkInBrowser(deck, problems) {
   const { page, failures, close } = await openDeck(deck.name);
+  await page.addScriptTag({ path: INSPECT_SCRIPT });
   try {
     for (const [i, slide] of deck.slides.entries()) {
       await showSlide(page, i);
       const label = `${i + 1} ${slide.file}`;
-      const found = await page.evaluate(inspectSlide, { minFontPx: MIN_FONT_PX });
+      const options = { minFontPx: MIN_FONT_PX, maxOverlap: MAX_OVERLAP };
+      const found = await page.evaluate((opts) => window.orreryInspectSlide(opts), options);
       const add = (level, message) => problems.push({ level, slide: label, message });
       if (found.overflow.length) {
         const [first, ...rest] = found.overflow;
@@ -34,6 +42,9 @@ async function checkInBrowser(deck, problems) {
       }
       for (const item of found.small) {
         add("warning", `text under ${MIN_FONT_PX}px: ${item}`);
+      }
+      for (const item of found.overlap) {
+        add("warning", `overlap: ${item}`);
       }
       for (const item of found.lowContrast) {
         add("warning", `low contrast: ${item}`);

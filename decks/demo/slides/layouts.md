@@ -6,8 +6,8 @@ time: 40
 ## Building blocks
 
 ::: stat
-## 8
-layouts, from title to full-screen media
+## 9
+layouts, from title to a free canvas
 :::
 
 ::: stat

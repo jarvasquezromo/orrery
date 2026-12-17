@@ -49,6 +49,34 @@ function unwrapMedia(html) {
 }
 
 /**
+ * The top-level pieces of a markdown text (heading, paragraph, list, …) with
+ * where each starts in the text. Blank space between them is skipped.
+ * @param {string} source
+ * @returns {{ start: number, raw: string }[]}
+ */
+export function markdownPieces(source) {
+  const pieces = [];
+  let position = 0;
+  for (const token of marked.lexer(source)) {
+    const start = source.indexOf(token.raw, position);
+    position = start + token.raw.length;
+    if (token.type !== "space" && token.raw.trim()) {
+      pieces.push({ start, raw: token.raw.replace(/\s+$/, "") });
+    }
+  }
+  return pieces;
+}
+
+/**
+ * Add attributes to the first element of an HTML fragment.
+ * @param {string} html
+ * @param {string} attributes e.g. 'data-o-src="12"'
+ */
+export function tagFirstElement(html, attributes) {
+  return html.replace(/^(\s*<[a-z][\w-]*)/i, `$1 ${attributes}`);
+}
+
+/**
  * Render markdown (with math) to HTML.
  * @param {string} source
  * @returns {string}
