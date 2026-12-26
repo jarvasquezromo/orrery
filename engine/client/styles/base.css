@@ -1,0 +1,305 @@
+/*
+ * Base look of every slide. Slides are 1920 x 1080; reveal.js scales them
+ * to the screen. Every color and font comes from the theme variables (--o-*).
+ */
+
+html,
+body {
+  background: var(--o-bg);
+}
+
+.reveal {
+  font-family: var(--o-font-body);
+  font-size: 34px;
+  line-height: 1.4;
+  color: var(--o-text);
+  background: var(--o-bg);
+}
+
+.reveal .slides {
+  text-align: left;
+}
+
+.reveal .slides > section.o-slide {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 88px 120px 112px;
+  flex-direction: column;
+}
+
+.o-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 0;
+}
+
+/* Typography */
+
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4 {
+  margin: 0;
+  font-family: var(--o-font-heading);
+  font-weight: var(--o-heading-weight);
+  text-transform: var(--o-heading-case);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--o-text);
+}
+
+.reveal h1 {
+  font-size: 100px;
+}
+
+.reveal h2 {
+  font-size: 64px;
+}
+
+.reveal h3 {
+  font-family: var(--o-font-body);
+  font-size: 28px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--o-accent);
+}
+
+.reveal h4 {
+  font-size: 38px;
+}
+
+.reveal p,
+.reveal ul,
+.reveal ol {
+  margin: 0;
+}
+
+.reveal em {
+  font-style: normal;
+  color: var(--o-accent);
+}
+
+.reveal strong {
+  font-weight: 650;
+}
+
+.reveal a {
+  color: var(--o-accent);
+}
+
+.reveal ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.reveal ul > li {
+  position: relative;
+  padding-left: 1.1em;
+}
+
+.reveal ul > li + li,
+.reveal ol > li + li {
+  margin-top: 0.45em;
+}
+
+.reveal ul > li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.32em;
+  height: 0.32em;
+  content: "";
+  background: var(--o-accent);
+}
+
+.reveal ol {
+  padding-left: 1.4em;
+}
+
+.reveal ol > li::marker {
+  font-weight: 600;
+  color: var(--o-accent);
+}
+
+.reveal code {
+  font-family: var(--o-font-mono);
+  font-size: 0.88em;
+}
+
+.reveal pre {
+  width: 100%;
+  margin: 0;
+  box-shadow: none;
+}
+
+.reveal pre code,
+.reveal pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  white-space: pre;
+  max-height: none;
+  padding: 28px 32px;
+  border-radius: var(--o-radius);
+  font-size: 26px;
+  line-height: 1.45;
+  background: var(--o-surface);
+}
+
+.reveal blockquote {
+  margin: 0;
+  padding: 0;
+  font-family: var(--o-font-heading);
+  font-size: 64px;
+  line-height: 1.2;
+}
+
+.reveal table {
+  border-collapse: collapse;
+  font-size: 28px;
+}
+
+.reveal th,
+.reveal td {
+  padding: 12px 24px 12px 0;
+  border-bottom: 1px solid var(--o-line);
+  text-align: left;
+}
+
+.reveal th {
+  font-weight: 600;
+  color: var(--o-muted);
+}
+
+.reveal img,
+.reveal video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.o-math {
+  font-size: 1.15em;
+}
+
+/* Blocks available in every layout */
+
+.o-region--caption {
+  font-size: 24px;
+  color: var(--o-muted);
+}
+
+.o-region--card {
+  padding: 32px 36px;
+  border-radius: var(--o-radius);
+  background: var(--o-surface);
+}
+
+.o-region--meta {
+  font-size: 30px;
+  color: var(--o-muted);
+}
+
+/* Footer */
+
+.o-footer {
+  position: absolute;
+  right: 120px;
+  bottom: 36px;
+  left: 120px;
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  font-size: 22px;
+  color: var(--o-muted);
+}
+
+.o-footer__section {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.o-footer__number {
+  font-family: var(--o-font-mono);
+}
+
+.o-logo {
+  height: 40px;
+}
+
+.o-logo--placeholder {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border: 2px dashed var(--o-muted);
+  border-radius: 4px;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.o-error {
+  padding: 24px;
+  border: 2px solid var(--o-accent);
+  font-family: var(--o-font-mono);
+  font-size: 24px;
+  color: var(--o-text);
+}
+
+/* reveal.js progress bar in the theme color */
+
+.reveal .progress {
+  height: 4px;
+  color: var(--o-accent);
+}
+
+/* Code highlighting in the theme's colors (works for light and dark themes) */
+
+.reveal .hljs {
+  color: var(--o-text);
+}
+
+.reveal .hljs-comment,
+.reveal .hljs-quote,
+.reveal .hljs-meta {
+  color: var(--o-muted);
+}
+
+.reveal .hljs-keyword,
+.reveal .hljs-selector-tag,
+.reveal .hljs-name,
+.reveal .hljs-section,
+.reveal .hljs-attr {
+  color: var(--o-accent);
+}
+
+.reveal .hljs-string,
+.reveal .hljs-number,
+.reveal .hljs-literal,
+.reveal .hljs-attribute {
+  color: var(--o-accent-2);
+}
+
+/* PDF export: reveal.js's print mode stacks slides as blocks without padding
+   on white pages. Restore the layout and the theme background. */
+
+html.reveal-print body,
+html.reveal-print .reveal .slides .pdf-page {
+  background: var(--o-bg) !important;
+}
+
+html.reveal-print .reveal .slides > section.o-slide,
+html.reveal-print .reveal .slides .pdf-page > section.o-slide {
+  display: flex !important;
+  height: 1080px;
+  padding: 88px 120px 112px !important;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.o-layout--full {
+  padding: 0 !important;
+}

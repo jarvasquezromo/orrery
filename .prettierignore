@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.orrery/
+package-lock.json
+examples/data/
+decks/**/slides/*.md
+engine/templates/**/*.md
+engine/templates/*.html

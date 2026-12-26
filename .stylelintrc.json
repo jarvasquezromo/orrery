@@ -1,0 +1,9 @@
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "selector-class-pattern": "^(o|reveal|slides|present|fragment|visible|pdf|hljs|progress|is)(-[a-z0-9]+)*(__[a-z0-9-]+)?(--[a-z0-9-]+)?$",
+    "custom-property-pattern": "^o-[a-z0-9-]+$",
+    "no-descending-specificity": null,
+    "selector-type-no-unknown": [true, { "ignoreTypes": ["/^o-/"] }]
+  }
+}

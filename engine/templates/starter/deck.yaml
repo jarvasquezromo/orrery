@@ -1,0 +1,13 @@
+title: My talk
+author: Your Name
+# A preset from themes/ (midnight, paper, lagoon, minimal), or press T in the deck.
+theme: midnight
+# Your logo, e.g. media/logo.svg. Until set, a dashed placeholder shows while editing.
+logo: null
+# Planned length in seconds; the speaker view (S) paces you against it.
+target_time: 600
+slides:
+  - title.md
+  - outline.md
+  - result.md
+  - questions.md

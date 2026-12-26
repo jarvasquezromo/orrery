@@ -1,0 +1,166 @@
+/* Theme picker page. A tool, not a slide: neutral colors of its own. */
+
+body {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  height: 100vh;
+  margin: 0;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  color: #e9e9ea;
+  background: #1b1c1f;
+}
+
+.o-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 20px;
+  overflow-y: auto;
+  border-right: 1px solid #33353a;
+}
+
+.o-picker h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.o-picker h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9a9ca2;
+}
+
+.o-picker__head,
+.o-picker__foot,
+.o-picker__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.o-picker a {
+  color: #8ab4ff;
+}
+
+.o-picker__presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.o-picker__preset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #33353a;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: #232428;
+  cursor: pointer;
+}
+
+.o-picker__preset.is-active {
+  border-color: #8ab4ff;
+}
+
+.o-picker__swatches {
+  display: flex;
+  height: 18px;
+}
+
+.o-picker__swatches i {
+  flex: 1;
+}
+
+.o-picker__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.o-picker__color {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.o-picker input,
+.o-picker select,
+.o-picker button {
+  font: inherit;
+}
+
+.o-picker input[type="color"] {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.o-picker input[data-hex] {
+  width: 84px;
+  padding: 3px 6px;
+  border: 1px solid #33353a;
+  border-radius: 4px;
+  font-family: ui-monospace, monospace;
+  color: inherit;
+  background: #111214;
+}
+
+.o-picker__contrast {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.o-picker__contrast .is-low {
+  color: #ffb02e;
+}
+
+.o-picker__contrast small {
+  color: #9a9ca2;
+}
+
+.o-picker__save {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  color: #111;
+  background: #8ab4ff;
+  cursor: pointer;
+}
+
+.o-picker__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.o-picker__nav button {
+  padding: 4px 12px;
+  border: 1px solid #33353a;
+  border-radius: 4px;
+  color: inherit;
+  background: #232428;
+  cursor: pointer;
+}
+
+.o-picker__preview iframe {
+  flex: 1;
+  width: 100%;
+  border: 1px solid #33353a;
+  border-radius: 6px;
+}

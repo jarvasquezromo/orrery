@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Your own data and media stay on your machine.
+# Each folder keeps only its README so a fresh clone knows what goes there.
+data/*
+!data/README.md
+media/*
+!media/README.md
+
+# Generated output
+dist/
+.orrery/
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

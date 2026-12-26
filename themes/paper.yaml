@@ -1,0 +1,20 @@
+name: Paper
+description: Light academic look with serif headings. Prints well.
+mode: light
+colors:
+  background: "#fbfaf7"
+  surface: "#f0ede6"
+  text: "#1d1d1f"
+  muted: "#5c5d61"
+  accent: "#1f5fbf"
+  accent_2: "#c2410c"
+  line: "#d9d5cc"
+  series: ["#1f5fbf", "#c2410c", "#0f8a6c", "#6b6f76", "#7c3aed", "#b8860b"]
+fonts:
+  heading: Source Serif 4
+  body: IBM Plex Sans
+  mono: JetBrains Mono
+shape:
+  radius: 6
+  heading_weight: 600
+  heading_case: none
