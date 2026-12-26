@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { unlistedSlides } from "../server/deck.js";
 import { SIMS_DIR, resolveAsset } from "../server/paths.js";
-import { lintSlide, parseBlocks, blockNames } from "../server/slide.js";
+import { lintSlide } from "../server/slide.js";
 
 const TIME_TOLERANCE = 0.1;
 const SRC_ATTRIBUTE = /<o-chart\b[^>]*\bsrc="([^"]+)"/g;
@@ -91,7 +91,7 @@ export function checkStatic(deck) {
     if (slide.missing) {
       return add("error", "listed in deck.yaml but the file does not exist");
     }
-    for (const message of lintSlide(slide.meta, blockNames(parseBlocks(slide.body)))) {
+    for (const message of lintSlide(slide.meta, slide.body)) {
       add(message === "no speaker notes" ? "warning" : "error", message);
     }
     checkAssets(slide, add);

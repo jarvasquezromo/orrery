@@ -15,7 +15,8 @@ import path from "node:path";
 import { LAYOUTS } from "../shared/layouts.js";
 import { loadDeck, slidePath, updateConfig } from "./deck.js";
 import { OUTPUT_DIR, TEMPLATES_DIR } from "./paths.js";
-import { formatSlideFile } from "./slide.js";
+import { PART_OPERATIONS } from "./parts.js";
+import { formatSlideFile, parseSlideFile } from "./slide.js";
 import { loadPreset } from "./theme.js";
 
 const MAX_SLUG = 32;
@@ -63,6 +64,29 @@ export function writeSlide(deck, file, { source, meta, body }) {
     throw new Error(`No slide "${file}" in deck "${deck}"`);
   }
   writeFileSync(target, source ?? formatSlideFile(meta ?? {}, body ?? ""));
+  return target;
+}
+
+/**
+ * Change one part of a slide (move, reset, text, delete, style, add a box).
+ * Only the slide's body changes; its settings block stays byte for byte.
+ * @param {string} deck
+ * @param {string} file
+ * @param {{ op: string, offset?: number, rect?: object, text?: string, style?: string }} input
+ * @returns {string} the slide file's path
+ */
+export function changePart(deck, file, input) {
+  const target = slidePath(deck, file);
+  const operation = PART_OPERATIONS[input.op];
+  if (!target || !existsSync(target)) {
+    throw new Error(`No slide "${file}" in deck "${deck}"`);
+  }
+  if (!operation) {
+    throw new Error(`Unknown part operation "${input.op}"`);
+  }
+  const source = readFileSync(target, "utf8");
+  const { body, bodyStart } = parseSlideFile(source);
+  writeFileSync(target, source.slice(0, bodyStart) + operation(body, input));
   return target;
 }
 

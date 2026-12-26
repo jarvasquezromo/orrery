@@ -6,7 +6,7 @@ theme: midnight
 # Your logo, e.g. media/logo.svg. Until set, a dashed placeholder shows while editing.
 logo: null
 # Planned length of the talk in seconds; the speaker view paces you against it.
-target_time: 660
+target_time: 720
 # Slide files in slides/, in order.
 slides:
   - title.md
@@ -20,6 +20,7 @@ slides:
   - math.md
   - pendulum.md
   - pd-control.md
+  - arrange.md
   - style-section.md
   - themes.md
   - with-an-ai.md

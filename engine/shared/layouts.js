@@ -47,6 +47,11 @@ export const LAYOUTS = {
     regions: ["media"],
     options: ["background", "background_dim"],
   },
+  free: {
+    summary: "A blank slide: place everything yourself with `::: box` blocks.",
+    regions: [],
+    options: ["background", "background_dim"],
+  },
 };
 
 export const LAYOUT_NAMES = Object.keys(LAYOUTS);
@@ -57,7 +62,18 @@ export const SPECIAL_BLOCKS = {
   step: "Appears on the next click (a reveal step).",
   card: "A panel on the surface color, for grouping a few lines.",
   caption: "Small source or explanation line under a figure.",
+  box: "Placed anywhere: `::: box x=60 y=20 w=30 style=card`. Drag it in the editor.",
 };
+
+/**
+ * Position of a placed block, in percent of the slide: left edge, top edge,
+ * width and (optional) height. Any top-level block accepts them; dragging a
+ * part in the editor writes them.
+ */
+export const PLACEMENT_KEYS = ["x", "y", "w", "h"];
+
+/** Looks a `::: box` can have (`style=`). */
+export const BOX_STYLES = ["plain", "card", "accent"];
 
 /** Frontmatter keys every slide may use. */
 export const COMMON_OPTIONS = {

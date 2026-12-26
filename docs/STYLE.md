@@ -26,7 +26,10 @@ ruff); the rest is on the author and the AI.
    sentences. Questions you expect go there too.
 9. **Readable for everyone.** Text contrast at least 4.5:1 (3:1 for large
    text). Never use color as the only difference between two things.
-10. **Real data only.** Charts read files. Never type numbers into a chart
+10. **Layouts first, then place.** Use a layout for the structure; place
+    boxes only for callouts and labels, or when a slide truly needs a custom
+    arrangement. Placed parts must not cover each other (`orrery check`).
+11. **Real data only.** Charts read files. Never type numbers into a chart
     or invent results.
 
 ## Code

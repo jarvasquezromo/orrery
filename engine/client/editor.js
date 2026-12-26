@@ -2,26 +2,67 @@
  * The slide editor (dev mode, press E). It edits the slide's text file
  * through the local server: settings at the top, the slide text, and the
  * speaker notes. Every change is saved to disk and shown at once.
- * Double-click any text on a slide to jump to it in the editor.
+ * While it is open, parts of the slide can be moved, resized and edited in
+ * place (arrange.js).
  */
+import { Arranger } from "./arrange.js";
 import { buildPanel, fillLayoutOptions } from "./editor-panel.js";
 
 const SAVE_DELAY_MS = 400;
 const STORAGE_KEY = "orrery-editor-open";
-const NOTES_BLOCK = /\n*^:::[ \t]*notes[ \t]*\n([\s\S]*?)^:::[ \t]*$\n?/m;
 const SETTING_FIELDS = ["title", "layout", "time", "section"];
-const MAX_JUMP_TEXT = 60;
+const HISTORY_LIMIT = 50;
+const BLOCK_OPEN = /^:::[ \t]*([a-z][\w-]*)/;
+const BLOCK_CLOSE = /^:::[ \t]*$/;
+const FENCE = /^\s*```/;
+
+/**
+ * Lines where the slide's own `::: notes` block opens and closes: the first
+ * one at the top level, never one shown inside a code example.
+ * @param {string[]} lines
+ * @returns {{ start: number, end: number } | null}
+ */
+function findNotes(lines) {
+  let depth = 0;
+  let inFence = false;
+  let start = -1;
+  for (const [i, line] of lines.entries()) {
+    if (FENCE.test(line)) {
+      inFence = !inFence;
+    }
+    if (inFence) {
+      continue;
+    }
+    const open = line.match(BLOCK_OPEN);
+    if (open) {
+      start = start < 0 && depth === 0 && open[1] === "notes" ? i : start;
+      depth += 1;
+    } else if (BLOCK_CLOSE.test(line) && depth > 0) {
+      depth -= 1;
+      if (depth === 0 && start >= 0) {
+        return { start, end: i };
+      }
+    }
+  }
+  return null;
+}
 
 /**
  * Split the speaker notes out of a slide body.
  * @param {string} body
  */
 export function splitNotes(body) {
-  const match = body.match(NOTES_BLOCK);
-  if (!match) {
+  const lines = body.split("\n");
+  const found = findNotes(lines);
+  if (!found) {
     return { main: body.trim(), notes: "" };
   }
-  return { main: body.replace(NOTES_BLOCK, "\n").trim(), notes: match[1].trim() };
+  const notes = lines
+    .slice(found.start + 1, found.end)
+    .join("\n")
+    .trim();
+  const main = [...lines.slice(0, found.start), ...lines.slice(found.end + 1)].join("\n").trim();
+  return { main, notes };
 }
 
 /**
@@ -66,6 +107,45 @@ class SlideEditor {
     this.slide = null;
     this.timer = null;
     this.toggle = () => (this.isOpen ? this.close() : this.open());
+    this.arranger = new Arranger(this, this.panel.querySelector(".o-editor__part"));
+    this.history = new Map();
+  }
+
+  /** Remember the slide's text before a change, for undo (Ctrl/Cmd+Z). */
+  remember() {
+    const stack = this.history.get(this.slide.file) ?? [];
+    if (stack.at(-1) !== this.slide.body) {
+      stack.push(this.slide.body);
+    }
+    this.history.set(this.slide.file, stack.slice(-HISTORY_LIMIT));
+  }
+
+  /** Put the current slide back to its text before the last change. */
+  async undo() {
+    const stack = this.history.get(this.slide?.file);
+    if (!stack?.length) {
+      this.setStatus("Nothing to undo on this slide");
+      return;
+    }
+    clearTimeout(this.timer);
+    this.timer = null;
+    const path = `/slide/${encodeURIComponent(this.slide.file)}/part`;
+    try {
+      this.apply(await this.request("POST", path, { op: "restore", body: stack.pop() }));
+      this.setStatus("Undone");
+    } catch (error) {
+      this.setStatus(`Not undone: ${error.message}`);
+    }
+  }
+
+  /** Show the server's answer: its copy of the slide and the fresh render. */
+  apply(result) {
+    // Keep the server's copy: part positions refer to it exactly.
+    this.slide.meta = result.meta;
+    this.slide.body = result.body;
+    this.arranger.select(null);
+    this.replaceSection(result.html);
+    this.showSlide();
   }
 
   async request(method, path, body) {
@@ -104,7 +184,7 @@ class SlideEditor {
     this.fields.body.value = main;
     this.fields.notes.value = notes;
     this.panel.querySelector(".o-editor__where").textContent =
-      `Slide ${this.index() + 1} · ${this.slide.file}`;
+      `Slide ${this.index() + 1}: ${this.slide.file}`;
     this.panel.querySelector(".o-editor__hint").textContent =
       this.data.meta.layouts[this.fields.layout.value]?.summary ?? "";
   }
@@ -136,6 +216,7 @@ class SlideEditor {
     const index = this.index();
     this.deck.sync();
     this.deck.slide(index);
+    this.arranger.makeFocusable();
   }
 
   async save() {
@@ -145,9 +226,12 @@ class SlideEditor {
     }
     const content = this.collect();
     const path = `/slide/${encodeURIComponent(this.slide.file)}`;
+    this.remember();
     try {
       const result = await this.request("PUT", path, content);
-      Object.assign(this.slide, content);
+      this.slide.meta = result.meta;
+      this.slide.body = result.body;
+      this.arranger.select(null);
       this.replaceSection(result.html);
       this.setStatus("Saved");
     } catch (error) {
@@ -155,7 +239,25 @@ class SlideEditor {
     }
   }
 
-  scheduleSave() {
+  /** Move, restyle, edit or add a part of the slide (see arrange.js). */
+  async partOp(input) {
+    if (this.timer) {
+      await this.save();
+    }
+    const path = `/slide/${encodeURIComponent(this.slide.file)}/part`;
+    this.remember();
+    try {
+      this.apply(await this.request("POST", path, input));
+      this.setStatus("Saved");
+    } catch (error) {
+      this.setStatus(`Not saved: ${error.message}`);
+    }
+  }
+
+  scheduleSave(event) {
+    if (!event.target.dataset.field || event.target.dataset.field === "newLayout") {
+      return;
+    }
     this.setStatus("Editing…");
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.save(), SAVE_DELAY_MS);
@@ -183,9 +285,12 @@ class SlideEditor {
     openState.save(true);
     this.deck.layout();
     this.showSlide();
+    this.arranger.makeFocusable(true);
   }
 
   async close() {
+    this.arranger.select(null);
+    this.arranger.makeFocusable(false);
     await this.save();
     document.body.classList.remove("o-editing");
     this.isOpen = false;
@@ -193,21 +298,16 @@ class SlideEditor {
     this.deck.layout();
   }
 
-  /** Double-click on slide text: select the same text in the editor. */
-  async jumpToText(event) {
-    const element = event.target.closest(".o-frame *");
-    const text = element?.textContent.trim().split("\n")[0].slice(0, MAX_JUMP_TEXT);
-    if (!text) {
+  /** Double-click a part of the slide: edit its text right there. */
+  async editInPlace(event) {
+    const part = this.arranger.partAt(event.target);
+    if (!part) {
       return;
     }
     if (!this.isOpen) {
       await this.open();
     }
-    const at = this.fields.body.value.indexOf(text);
-    if (at >= 0) {
-      this.fields.body.focus();
-      this.fields.body.setSelectionRange(at, at + text.length);
-    }
+    this.arranger.editText(this.arranger.partAt(event.target) ?? part);
   }
 
   onKey(event) {
@@ -221,6 +321,16 @@ class SlideEditor {
     }
   }
 
+  /** Ctrl/Cmd+Z undoes the last change to the slide, unless you are typing. */
+  onGlobalKey(event) {
+    const typing = document.activeElement?.matches("input, textarea, select");
+    if (this.isOpen && !typing && event.key === "z" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.undo();
+    }
+  }
+
   onClick(event) {
     const actions = {
       close: () => this.close(),
@@ -229,6 +339,7 @@ class SlideEditor {
           layout: this.fields.newLayout.value,
           after: this.slide.file,
         }),
+      box: () => this.arranger.run({ op: "add" }),
       duplicate: () => this.changeStructure("duplicate"),
       delete: () => this.changeStructure("delete"),
       up: () => this.index() > 0 && this.changeStructure("move", { to: this.index() - 1 }),
@@ -238,7 +349,8 @@ class SlideEditor {
   }
 
   listen() {
-    this.panel.addEventListener("input", () => this.scheduleSave());
+    this.panel.addEventListener("input", (event) => this.scheduleSave(event));
+    window.addEventListener("keydown", (event) => this.onGlobalKey(event), true);
     this.panel.addEventListener("keydown", (event) => this.onKey(event));
     this.panel.addEventListener("click", (event) => this.onClick(event));
     this.deck.on("slidechanged", async () => {
@@ -249,7 +361,8 @@ class SlideEditor {
     });
     document
       .querySelector(".reveal .slides")
-      .addEventListener("dblclick", (event) => this.jumpToText(event));
+      .addEventListener("dblclick", (event) => this.editInPlace(event));
+    this.arranger.listen();
     if (openState.load()) {
       this.open();
     }

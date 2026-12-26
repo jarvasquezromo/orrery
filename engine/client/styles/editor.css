@@ -3,6 +3,11 @@
  * because it is not part of the 1920 x 1080 slide.
  */
 
+:root {
+  /* Narrower on small screens, so the slide keeps most of the width. */
+  --o-editor-width: clamp(340px, 34vw, 560px);
+}
+
 .o-editor {
   position: fixed;
   top: 0;
@@ -13,7 +18,7 @@
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  width: 560px;
+  width: var(--o-editor-width);
   padding: 14px 18px;
   border-left: 1px solid var(--o-line);
   font:
@@ -28,17 +33,15 @@
 }
 
 .o-editing .reveal {
-  width: calc(100% - 560px);
+  width: calc(100% - var(--o-editor-width));
 }
 
 .o-editor label {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--o-muted);
 }
 
@@ -140,4 +143,134 @@
   font:
     12px ui-monospace,
     monospace;
+}
+
+/* Arranging parts on the slide (while the editor is open).
+   Sizes here are in slide pixels (1920 x 1080), scaled with the slide. */
+
+.o-editing .reveal .slides [data-o-src] {
+  cursor: grab;
+}
+
+.o-editing .reveal .slides [data-o-src]:hover {
+  outline: 2px dashed var(--o-muted);
+  outline-offset: 6px;
+}
+
+.o-editing .reveal .slides .o-selected,
+.o-editing .reveal .slides .o-selected:hover {
+  outline: 3px solid var(--o-accent);
+  outline-offset: 6px;
+}
+
+.o-editing .reveal .slides .o-selected:not(.o-placed) {
+  position: relative;
+}
+
+.o-handle {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  z-index: 5;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--o-accent);
+  cursor: nwse-resize;
+}
+
+.o-arranging .reveal .slides section.present {
+  background-image:
+    linear-gradient(to right, var(--o-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--o-line) 1px, transparent 1px);
+  background-size: 5% 5%;
+}
+
+.o-arranging .reveal .slides [data-o-src] {
+  cursor: grabbing;
+}
+
+.o-editor__links {
+  display: flex;
+  gap: 14px;
+}
+
+/* The selected part's tools, in the panel. */
+
+.o-editor__part {
+  padding: 8px 10px;
+  border: 1px solid var(--o-line);
+  border-radius: 4px;
+  background: var(--o-bg);
+}
+
+.o-editor__part p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--o-muted);
+}
+
+.o-editor__part-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.o-editor__part-tools[hidden],
+.o-editor__part-tools [hidden],
+.o-editor__part p[hidden] {
+  display: none;
+}
+
+.o-editor__part-name {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.o-editor__part-tools select {
+  width: auto;
+}
+
+/* Keyboard focus is always visible. */
+
+.o-editor button:focus-visible,
+.o-editor a:focus-visible,
+.o-editor select:focus-visible {
+  outline: 2px solid var(--o-accent);
+  outline-offset: 2px;
+}
+
+.o-editing .reveal .slides [data-o-src]:focus-visible {
+  outline: 3px solid var(--o-accent);
+  outline-offset: 6px;
+}
+
+/* Click steps are all shown while editing, so they can be arranged. */
+
+.o-editing .reveal .slides .fragment {
+  visibility: inherit;
+  opacity: 1;
+}
+
+.o-editing .reveal .slides .o-step {
+  box-shadow: -14px 0 0 -10px var(--o-muted);
+}
+
+.o-inline-edit {
+  position: fixed;
+  z-index: 120;
+  box-sizing: border-box;
+  min-width: 280px;
+  min-height: 90px;
+  padding: 8px 10px;
+  border: 2px solid var(--o-accent);
+  border-radius: 6px;
+  font:
+    14px/1.45 ui-monospace,
+    "JetBrains Mono Variable",
+    monospace;
+  color: var(--o-text);
+  background: var(--o-bg);
+  resize: both;
 }

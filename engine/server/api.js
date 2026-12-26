@@ -4,7 +4,15 @@
  */
 import { LAYOUTS, SPECIAL_BLOCKS } from "../shared/layouts.js";
 import { listDecks, loadDeck, slidePath } from "./deck.js";
-import { addSlide, deleteSlide, duplicateSlide, moveSlide, setTheme, writeSlide } from "./edit.js";
+import {
+  addSlide,
+  changePart,
+  deleteSlide,
+  duplicateSlide,
+  moveSlide,
+  setTheme,
+  writeSlide,
+} from "./edit.js";
 import { FONTS } from "../shared/fonts.js";
 import { renderSlides } from "./page.js";
 import { listThemes, loadPreset } from "./theme.js";
@@ -54,12 +62,24 @@ const SLIDE_ACTIONS = {
   move: (deck, input) => moveSlide(deck, input.file, Number(input.to)),
 };
 
+/** The fresh render and source of one slide, for the editor to swap in. */
+function slideResult(name, file) {
+  const deck = loadDeck(name);
+  const index = deck.slides.findIndex((slide) => slide.file === file);
+  const { meta, body } = deck.slides[index];
+  return { index, html: renderSlides(deck, "dev")[index], meta, body };
+}
+
 function saveSlide({ name, file, input, client, hooks }) {
   hooks.markWrite(slidePath(name, file), client);
   writeSlide(name, file, input);
-  const deck = loadDeck(name);
-  const index = deck.slides.findIndex((slide) => slide.file === file);
-  return { index, html: renderSlides(deck, "dev")[index] };
+  return slideResult(name, file);
+}
+
+function savePart({ name, file, input, client, hooks }) {
+  hooks.markWrite(slidePath(name, file), client);
+  changePart(name, file, input);
+  return slideResult(name, file);
 }
 
 function changeSlides({ name, input }) {
@@ -81,6 +101,7 @@ const ROUTES = {
   "GET themes": () => listThemes().map((id) => loadPreset(id)),
   "GET deck": ({ name }) => deckJson(name),
   "PUT deck/slide": saveSlide,
+  "POST deck/slide/part": savePart,
   "POST deck/slides": changeSlides,
   "PUT deck/theme": ({ name, input }) => {
     setTheme(name, input);
@@ -100,8 +121,9 @@ export async function handleApi(req, url, hooks) {
   if (parts[0] !== "api") {
     return false;
   }
-  const [, resource, name, sub, file] = parts;
-  const handler = ROUTES[`${req.method} ${sub ? `${resource}/${sub}` : resource}`];
+  const [, resource, name, sub, file, action] = parts;
+  const route = [resource, sub, action].filter(Boolean).join("/");
+  const handler = ROUTES[`${req.method} ${route}`];
   if (!handler) {
     throw new Error(`Unknown API route ${req.method} ${url.pathname}`);
   }
